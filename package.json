@@ -1,0 +1,48 @@
+{
+  "name": "aso-atelier-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.33.4",
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:all": "node scripts/dev-stack.mjs start",
+    "dev:stop": "node scripts/dev-stack.mjs stop",
+    "dev:storefront": "pnpm --filter @aso-atelier/storefront run dev",
+    "dev:admin": "pnpm --filter @aso-atelier/admin run dev",
+    "build": "pnpm --filter @aso-atelier/storefront --filter @aso-atelier/admin --workspace-concurrency=1 run build",
+    "build:storefront": "pnpm --filter @aso-atelier/storefront run build",
+    "build:admin": "pnpm --filter @aso-atelier/admin run build",
+    "lint": "pnpm --filter @aso-atelier/storefront --filter @aso-atelier/admin --workspace-concurrency=1 run lint",
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "test:components": "vitest run --configLoader native",
+    "test:components:watch": "vitest --configLoader native",
+    "test:catalog": "node --test tests/catalog.test.mjs",
+    "test:integration": "node --test --test-concurrency=1 tests/integration/*.test.mjs",
+    "test:security": "node --test --test-concurrency=1 tests/firebase-admin.test.mjs tests/security/*.test.mjs",
+    "test:uploads": "node --test tests/uploads.test.mjs",
+    "local:check": "node scripts/run-local.mjs",
+    "package:source": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/package-source.ps1",
+    "validate": "pnpm lint && pnpm test && pnpm test:components && pnpm build",
+    "emulators": "node scripts/emulators.mjs",
+    "emulators:export": "node scripts/emulators.mjs export",
+    "minio": "node scripts/minio.mjs start",
+    "minio:stop": "node scripts/minio.mjs stop",
+    "seed": "pnpm --filter @aso-atelier/storefront run seed"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "10.4.1",
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "16.3.0",
+    "@testing-library/user-event": "14.6.1",
+    "firebase-tools": "^15.37.0",
+    "jsdom": "26.1.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "typescript": "5.7.2",
+    "vite": "6.4.6",
+    "vitest": "4.1.12"
+  }
+}

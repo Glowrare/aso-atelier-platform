@@ -1,0 +1,11 @@
+{
+  "name": "@aso-atelier/firebase-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./internal": { "node": "./core.js", "default": "./unsupported.js" }
+  },
+  "dependencies": { "firebase-admin": "^13.0.0", "server-only": "0.0.1" }
+}

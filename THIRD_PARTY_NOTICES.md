@@ -1,0 +1,44 @@
+# Third-party notices
+
+This document identifies the bundled third-party artwork listed below. Its licenses apply to those works only; this document does not grant an open-source license to the Aso Atelier workspace as a whole. Package dependencies retain their respective upstream licenses.
+
+## Material Symbols
+
+- Work: Google Material Symbols, `call-sharp`.
+- Location: `apps/storefront/components/icons/Call.jsx`.
+- Author and source: Google, https://github.com/google/material-design-icons; icon reference: https://icon-sets.iconify.design/material-symbols/call-sharp/.
+- License: Apache License 2.0; complete upstream text: [MaterialSymbols-Apache-2.0.txt](licenses/MaterialSymbols-Apache-2.0.txt).
+- Adaptation: SVG markup is wrapped as a React component with configurable dimensions and colour.
+
+## IconPark
+
+- Works: IconPark Solid `delete-five` and `success`.
+- Locations: `apps/storefront/components/icons/Delete.jsx` and `apps/storefront/components/icons/Success.jsx`.
+- Copyright 2019-present Bytedance Inc.
+- Source: https://github.com/bytedance/IconPark; icon references: https://icon-sets.iconify.design/icon-park-solid/delete-five/ and https://icon-sets.iconify.design/icon-park-solid/success/.
+- License: Apache License 2.0; complete upstream text and copyright notice: [IconPark-Apache-2.0.txt](licenses/IconPark-Apache-2.0.txt).
+- Adaptation: SVG markup and mask identifiers are wrapped as React components with configurable dimensions and colour.
+
+## Boxicons
+
+- Works: regular `bx-chat`, `bx-cart`, `bx-search`, `bx-user`, `bx-heart`; solid `bxs-envelope`; brand `bxl-facebook-square`, `bxl-instagram`, `bxl-twitter`, `bxl-youtube`.
+- Locations: `apps/storefront/components/icons/{Chat,EmptyCart,Mail}.jsx` and `apps/storefront/public/icons/boxicons/`.
+- Copyright (c) 2015-2021 Aniket Suvarna.
+- Source: https://github.com/box-icons/boxicons/tree/master/svg (regular, solid and logos collections).
+- License: MIT; complete upstream copyright and permission notice: [Boxicons-MIT.txt](licenses/Boxicons-MIT.txt).
+- Adaptations: SVG markup is wrapped as React components or standalone SVG files. Dimensions, colours and brand backgrounds were adapted to the application; an original cross was added to the empty-cart illustration. Original Boxicons path geometry is retained.
+
+## EmojiOne artwork
+
+- Work: EmojiOne `shopping-bags` artwork, maintained in the EmojiTwo collection.
+- Location: `apps/storefront/components/icons/ShoppingBags.jsx`.
+- Credit: Emoji One; source: https://github.com/EmojiTwo/emojitwo; icon reference: https://icon-sets.iconify.design/emojione/shopping-bags/.
+- License: [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/), with [legal terms](https://creativecommons.org/licenses/by/4.0/legalcode).
+- Upstream artwork license statement: [EmojiOne-LICENSE.md](licenses/EmojiOne-LICENSE.md).
+- Adaptation: the SVG artwork is embedded in a React component; SVG attribute syntax and component dimensions were adapted. The existing artwork and colours are retained.
+
+## Project imagery and typography
+
+The project owner created the AI-generated Aso Atelier imagery for this project and has authorized its retention and publication. This statement does not assign that provenance or a third-party license to other inherited assets.
+
+Both applications use Inter, Abel and Italianno through `next/font/google`. No Geist font binaries are bundled in this source repository. Build output and installed dependencies are excluded from Git.

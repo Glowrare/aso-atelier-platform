@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "paths": {
+      "@/*": [
+        "./*"
+      ]
+    }
+  },
+  "include": [
+    "./**/*",
+    "../../packages/catalog/catalog.js"
+  ],
+  "exclude": [
+    "node_modules",
+    ".next"
+  ]
+}

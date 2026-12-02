@@ -1,0 +1,9 @@
+{
+  "name": "@aso-atelier/catalog",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Global JSDoc domain definitions for editor use only; no runtime entry point",
+  "files": [
+    "catalog.js"
+  ]
+}

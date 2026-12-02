@@ -1,0 +1,18 @@
+# Local configuration; only safe templates belong in Git.
+.env*
+!.env.example
+*.pem
+*.key
+node_modules/
+.next/
+out/
+dist/
+build/
+coverage/
+.cache/
+.local/
+.pnpm-store/
+*.log
+*.tsbuildinfo
+.vercel/
+.DS_Store
