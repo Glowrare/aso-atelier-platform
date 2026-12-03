@@ -12,7 +12,7 @@ test('renders a visible spinning SVG with default dimensions', () => {
 
 test('uses caller-supplied dimensions and colour instead of the defaults', () => {
   const { container } = render(
-    <Spinner ="h-8" spinnerWidth="w-10" spinnerColor="text-white" />,
+    <Spinner spinnerHeight="h-8" spinnerWidth="w-10" spinnerColor="text-white" />,
   );
   const spinner = container.querySelector('svg');
   expect(spinner).toHaveClass('h-8', 'w-10', 'text-white');
