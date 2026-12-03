@@ -12,9 +12,16 @@ test('renders a visible spinning SVG with default dimensions', () => {
 
 test('uses caller-supplied dimensions and colour instead of the defaults', () => {
   const { container } = render(
-    <Spinner spinnerHeight="h-8" spinnerWidth="w-10" spinnerColor="text-white" />,
+    <Spinner ="h-8" spinnerWidth="w-10" spinnerColor="text-white" />,
   );
   const spinner = container.querySelector('svg');
   expect(spinner).toHaveClass('h-8', 'w-10', 'text-white');
   expect(spinner).not.toHaveClass('h-5', 'w-5');
 });
+
+test('preserve the default for a dimension not supplied', () => {
+  const {container, rerender} = render(<Spinner spinnerHeight="h-8" spinnerColor="text-current" />);
+  expect(container.querySelector('svg')).toHaveClass('h-8', 'w-5');
+  rerender(<Spinner spinnerWidth="w-10" spinnerColor="text-current" />)
+  expect(container.querySelector('svg')).toHaveClass('h-5', 'w-10');
+})
