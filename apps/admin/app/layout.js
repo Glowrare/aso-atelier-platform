@@ -1,25 +1,32 @@
-import { Abel, Inter, Italianno } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import { ColoursProvider } from '@/context/ColoursContext';
 import { AuthProvider } from '@/context/AuthProvider';
 import { ToastProvider } from '@/context/ToastContext';
 import Toast from '@/components/toast/Toast';
 
-const inter = Inter({
-  subsets: ['latin'],
-  weight: ['400', '700'],
+const inter = localFont({
+  src: [
+    { path: '../../../assets/fonts/inter-latin.woff2', weight: '400', style: 'normal' },
+    { path: '../../../assets/fonts/inter-latin.woff2', weight: '700', style: 'normal' },
+  ],
+  display: 'swap',
   variable: '--font-inter',
 });
 
-const abel = Abel({
-  subsets: ['latin'],
-  weight: ['400'],
+const abel = localFont({
+  src: '../../../assets/fonts/abel-latin-400.woff2',
+  weight: '400',
+  style: 'normal',
+  display: 'swap',
   variable: '--font-abel',
 });
 
-const italianno = Italianno({
-  subsets: ['latin'],
-  weight: ['400'],
+const italianno = localFont({
+  src: '../../../assets/fonts/italianno-latin-400.woff2',
+  weight: '400',
+  style: 'normal',
+  display: 'swap',
   variable: '--font-italianno',
 });
 

@@ -1,6 +1,6 @@
 # Third-party notices
 
-This document identifies the bundled third-party artwork listed below. Its licenses apply to those works only; this document does not grant an open-source license to the Aso Atelier workspace as a whole. Package dependencies retain their respective upstream licenses.
+This document identifies the bundled third-party artwork and fonts listed below. Its licenses apply to those works only; this document does not grant an open-source license to the Aso Atelier workspace as a whole. Package dependencies retain their respective upstream licenses.
 
 ## Material Symbols
 
@@ -41,4 +41,12 @@ This document identifies the bundled third-party artwork listed below. Its licen
 
 The project owner created the AI-generated Aso Atelier imagery for this project and has authorized its retention and publication. This statement does not assign that provenance or a third-party license to other inherited assets.
 
-Both applications use Inter, Abel and Italianno through `next/font/google`. No Geist font binaries are bundled in this source repository. Build output and installed dependencies are excluded from Git.
+Both applications bundle the following Latin WOFF2 fonts in `assets/fonts/` and load them through `next/font/local`. One shared copy of each binary serves both applications; the Inter variable binary supplies the existing 400 and 700 weights, and Abel and Italianno each use weight 400. The existing `--font-inter`, `--font-abel` and `--font-italianno` CSS variables are retained. Production builds do not download fonts.
+
+| Font | Upstream copyright | License notice |
+| --- | --- | --- |
+| [Inter](https://github.com/google/fonts/tree/main/ofl/inter) | Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter) | [SIL Open Font License 1.1](licenses/Inter-OFL-1.1.txt) |
+| [Abel](https://github.com/google/fonts/tree/main/ofl/abel) | Copyright (c) 2011, Matthew Desmond; Reserved Font Name Abel | [SIL Open Font License 1.1](licenses/Abel-OFL-1.1.txt) |
+| [Italianno](https://github.com/google/fonts/tree/main/ofl/italianno) | Copyright 2009 The Italianno Project Authors (https://github.com/googlefonts/italianno) | [SIL Open Font License 1.1](licenses/Italianno-OFL-1.1.txt) |
+
+The binaries are unmodified web subsets obtained from the official Google Fonts service. Exact download URLs, upstream notice revision and SHA-256 checksums are recorded in [the font provenance](assets/fonts/README.md). No Geist font binaries are bundled in this source repository. Build output and installed dependencies are excluded from Git.
