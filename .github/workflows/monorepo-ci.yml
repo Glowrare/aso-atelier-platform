@@ -156,6 +156,6 @@ jobs:
           check_job storefront "$STOREFRONT_SELECTED" "$STOREFRONT_RESULT"
           check_job admin "$ADMIN_SELECTED" "$ADMIN_RESULT"
           check_job workspace "$WORKSPACE_SELECTED" "$WORKSPACE_RESULT"
-          if [[ "$failed" -ne 0 ]]; them exit 1; fi
+          if [[ "$failed" -ne 0 ]]; then exit 1; fi
           echo "All validation requirements satisfied"
         
