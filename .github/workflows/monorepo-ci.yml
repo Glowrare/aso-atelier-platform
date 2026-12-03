@@ -1,0 +1,161 @@
+name: Monorepo CI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+env:
+  NEXT_PUBLIC_FIREBASE_API_KEY: demo-key
+  NEXT_PUBLIC_FIREBASE_PROJECT_ID: demo-aso-atelier-local
+  NEXT_PUBLIC_USE_FIREBASE_EMULATOR: 'true'
+jobs:
+  detect:
+    name: Detect impact
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      storefront: ${{ steps.impact.outputs.storefront }}
+      admin: ${{ steps.impact.outputs.admin }}
+      workspace: ${{ steps.impact.outputs.workspace }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Test impact policy
+        run: node --test tests/ci/detect-impact.test.mjs
+      - name: Determine affected workloads
+        id: impact
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          MERGED_SHA: ${{ github.sha }}
+        run: |
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            node scripts/ci/detect-impact.mjs pr "$BASE_SHA" "$HEAD_SHA" "$MERGED_SHA"
+          else
+            node scripts/ci/detect-impact.mjs full
+          fi
+
+  storefront:
+    name: Validate storefront
+    needs: detect
+    if: needs.detect.outputs.storefront == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      STRIPE_SECRET_KEY: sk_test_local_placeholder
+      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: pk_test_local_placeholder
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: pnpm/action-setup@v4
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Lint storefront
+        run: pnpm --filter @aso-atelier/storefront run lint
+      - name: Test storefront components
+        run: pnpm test:components --project storefront
+      - name: Test catalog seeding
+        run: node --test tests/seed-catalog.test.mjs
+      - name: Build storefront
+        run: pnpm build:storefront
+
+  admin:
+    name: Validate admin
+    needs: detect
+    if: needs.detect.outputs.admin == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: pnpm/action-setup@v4
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Lint admin
+        run: pnpm --filter @aso-atelier/admin run lint
+      - name: Test admin components
+        run: pnpm test:components --project admin
+      - name: Test image uploads
+        run: pnpm test:uploads
+      - name: Build admin
+        run: pnpm build:admin
+        
+  workspace:
+    name: Validate workspace
+    needs: detect
+    if: needs.detect.outputs.workspace == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: pnpm/action-setup@v4
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Test shared components
+        run: pnpm test:components --project workspace
+      - name: Validate catalog definitions
+        run: pnpm test:catalog
+      - name: Test workspace invairants
+        run: node --test tests/workspace.test.mjs
+      - name: Test Firebase configuration
+        run: node --test tests/firebase-admin.test.mjs
+      - name: Test local-service safety
+        run: node --test tests/local-services.test.mjs
+
+  gate:
+    name: Monorepo CI Gate
+    needs: [detect, storefront, admin, workspace]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify required validation
+        env:
+          DETECT_RESULT: ${{ needs.detect.result }}
+          STOREFRONT_SELECTED:  ${{ needs.detect.outputs.storefront }}
+          STOREFRONT_RESULT:  ${{ needs.storefront.result }}
+          ADMIN_SELECTED:  ${{ needs.detect.outputs.admin }}
+          ADMIN_RESULT:  ${{ needs.admin.result }}
+          WORKSPACE_SELECTED:  ${{ needs.detect.outputs.workspace }}
+          WORKSPACE_RESULT:  ${{ needs.workspace.result }}
+        run: |
+          if [[ "$DETECT_RESULT" != "success" ]]; then
+            echo "::error::Impact detection failed: $DETECT_RESULT"
+            exit 1
+          fi
+          failed=0
+          check_job() {
+            local name="$1" selected="$2" result="$3"
+            echo "$name: selected=$selected, result=$result"
+            case "$selected:$result" in
+              true:success|false:skipped) ;;
+              *) echo "::error::$name validation inconsistent or unsuccessful"; failed=1 ;;
+              esac
+          }
+          check_job storefront "$STOREFRONT_SELECTED" "$STOREFRONT_RESULT"
+          check_job admin "$ADMIN_SELECTED" "$ADMIN_RESULT"
+          check_job workspace "$WORKSPACE_SELECTED" "$WORKSPACE_RESULT"
+          if [[ "$failed" -ne 0 ]]; then exit 1; fi
+          echo "All validation requirements satisfied"
+        
