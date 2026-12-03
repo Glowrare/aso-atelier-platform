@@ -17,9 +17,9 @@ export function detectImpact(paths) {
         file.startsWith('apps/storefront/scripts/')) return all();
     // Any top-level application file is treated as config or an invariant
     if (/^apps\/(storefront|admin)\/[^/]+$/.test(file)) return all();
-    if (files.startsWith('apps/storefront/') || file === 'tests/seed-catalog.test.mjs') {
+    if (file.startsWith('apps/storefront/') || file === 'tests/seed-catalog.test.mjs') {
       impact.storefront = true;
-    } else if (files.startsWith('apps/admin/') || file === 'tests/uploads.test.mjs') {
+    } else if (file.startsWith('apps/admin/') || file === 'tests/uploads.test.mjs') {
       impact.admin = true
     } else {
       return all()
