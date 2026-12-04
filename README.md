@@ -5,7 +5,7 @@ Two independent Next.js applications in one pnpm workspace. Workspace packages r
 ```text
 apps/storefront/       Customer storefront — http://127.0.0.1:3000
 apps/admin/            Administrative dashboard — http://127.0.0.1:3001
-packages/catalog/     Shared global JSDoc definitions; editor-only
+packages/catalog/     Shared catalog types, runtime validation and presentation policies
 packages/ui/          Private shared Button and FormField source and tests
 infra/firebase/       Explicitly named emulator configuration and rules
 scripts/              Local emulator lifecycle and safety checks
@@ -20,7 +20,7 @@ The applications use Next.js 14.2.35, React 18.3.1 and Tailwind CSS 3.4.15, reta
 - pnpm **10.33.4**, pinned in `packageManager`.
 - Java 21 or newer for Firebase emulators; tested with Temurin 25.0.5.
 - Docker Engine/Desktop with Compose for local MinIO-compatible object storage.
-- Network access for initial packages, emulator downloads and the existing Google-font build step.
+- Network access for initial packages and emulator downloads. Application fonts are bundled locally; production builds do not download fonts.
 
 On PowerShell, use `pnpm.cmd` if execution policy blocks a PowerShell shim. If a corporate registry certificate is trusted by Windows but not Node's bundled roots, use `$env:NODE_USE_SYSTEM_CA='1'`; do not disable certificate verification.
 
@@ -164,7 +164,7 @@ Once both respond and local services are ready, run:
 pnpm.cmd test:integration
 ```
 
-These tests check HTTP rendering (including Add/Edit Product) and route isolation, matching synthetic product IDs, emulator sign-in, the actual admin storage utility's synthetic upload/read, and upload authentication/authorization before malformed-input validation. They never invoke payments or perform admin product/order mutations. A skipped mutation-authorization test is explicit and does not count as security verification. `pnpm.cmd test:security` separately checks profile ownership, role integrity and service-failure denial. Browser navigation/hydration requires a real browser check; HTTP results alone do not establish it.
+These tests check HTTP rendering (including Add/Edit Product) and route isolation, matching synthetic product IDs, emulator sign-in, the actual admin storage utility's synthetic upload/read, and upload authentication/authorization before malformed-input validation. They never invoke payments or perform admin product/order mutations. Product mutation regressions exercise administrator success, anonymous/customer denial, invalid input and preserved catalog records. `pnpm.cmd test:security` separately checks profile ownership, role integrity and service-failure denial. Browser navigation/hydration requires a real browser check; HTTP results alone do not establish it.
 
 An invalid filter should fail with a nonzero exit:
 
@@ -172,20 +172,20 @@ An invalid filter should fail with a nonzero exit:
 pnpm.cmd --filter @aso-atelier/does-not-exist --fail-if-no-match exec node --version
 ```
 
-## Shared editor types
+## Shared catalog package
 
-The private `@aso-atelier/catalog` package contains the unchanged global JSDoc declarations. Both apps declare it with `workspace:*` as a development dependency and include its JavaScript file in their own `jsconfig.json`. Their `@/*` aliases remain local to each app.
+The private `@aso-atelier/catalog` package contains global JSDoc declarations and separate runtime subpath exports. Both apps declare it with `workspace:*` as a runtime dependency and include its JavaScript file in their own `jsconfig.json`. Their `@/*` aliases remain local to each app.
 
-Open either app in VS Code to use `Product`, `ProductCategory`, `ProductColour`, `Order`, `Cart` and `CheckoutRequest`. `pnpm.cmd test:catalog` verifies a complete valid product, all six type names, field completion, an invalid category, correction and a missing-module diagnostic. Temporary probes are removed even after assertion failures. The package has no runtime entry point; do not add runtime imports or exports to its declarations.
+Open either app in VS Code to use `Product`, `ProductCategory`, `ProductColour`, `Order`, `Cart` and `CheckoutRequest`. `pnpm.cmd test:catalog` verifies a complete valid product, all six type names, field completion, an invalid category, correction and a missing-module diagnostic. Temporary probes are removed even after assertion failures. Import runtime behavior from the package subpaths, not its declaration file. See [catalog and product management](docs/CATALOG_FOUNDATION.md) for validation, authorization, rich-text policy, request limits and compatibility.
 
 ## Known limitations
 
-- Existing admin mutation endpoints do not consistently verify server-side identity/roles. Client-side login checks do not make those APIs secure. This consolidation does not remediate that pre-existing limitation.
+- Product creation/update and uploads enforce server-side administrator authorization. Other legacy administrative mutation endpoints still need authorization review. Client-side login checks do not secure those APIs.
 - Existing Stripe code is preserved. The environment examples contain nonfunctional test placeholders so local builds need no real keys. Do not use the local setup to attempt checkout payments; payment transactions and provider integrations are outside these checks.
 - An unused PayPal component still references an undeclared package. It remains dormant; no payment functionality was activated.
 - Remote Firebase/R2 configuration remains app-scoped for later deployment work. No production environment was accessed, copied or deployed by this migration.
-- The November 25, 2026 audit records 31 findings (3 critical, 9 high, 17 moderate, 2 low), down from 82. Twenty-six concern Next.js 14, including [Windows-hosted RCE](https://github.com/vercel/next.js/security/advisories/GHSA-p293-qw3h-jr36), which has no known Windows workaround. The remaining findings concern Quill and transitive uuid, OpenTelemetry, glob and minimatch dependencies. The Next.js 14.2.35 / React 18.3.1 / Tailwind 3.4.15 baseline is retained; major migration and remaining remediation are deferred. This is not a production security sign-off.
-- Representative local Chrome smoke checks have covered synthetic sign-in, shared fields, inventory controls, validation and keyboard focus. These do not establish complete cross-browser or assistive-technology coverage, and product save/persistence was not verified. Repeat the smoke checks after changing the components.
+- The December 4, 2026 dependency audit reports 57 advisories (4 critical, 32 high, 19 moderate, 2 low), after compatible cross-spawn/tar maintenance updates reduced the starting total of 60. Framework, editor and toolchain migrations remain deferred. See [dependency security and remediation order](docs/DEPENDENCY_SECURITY.md); this is not a production security sign-off.
+- Earlier local Chrome smoke checks covered synthetic sign-in, shared fields, inventory controls, validation and keyboard focus. Product save/persistence now has component and local HTTP regression coverage. These checks do not establish complete cross-browser or assistive-technology coverage; repeat browser smoke checks after changing the components.
 - sharp 0.35.5 is installed in both applications for image processing and fixes upstream native-library advisories. This does not resolve the separate Next.js Windows advisory. Edit Product loads its existing browser-only editor without SSR, matching Add Product.
 - ESLint 8 and several transitive packages remain deprecated under the preserved Next.js 14 toolchain. Builds may emit webpack dependency-snapshot cache warnings; integration tests may emit Node's existing module-type warning for the admin storage utility.
 - Comprehensive authorization and production Firestore rules remain separate tasks.

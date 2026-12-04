@@ -2,8 +2,21 @@
   "name": "@aso-atelier/catalog",
   "version": "0.0.0",
   "private": true,
-  "description": "Global JSDoc domain definitions for editor use only; no runtime entry point",
+  "description": "Shared catalog types, runtime validation and presentation policies",
+  "type": "module",
+  "exports": {
+    "./catalog.js": "./catalog.js",
+    "./constants": "./constants.mjs",
+    "./validation": "./validation.mjs",
+    "./rich-text": "./rich-text.mjs",
+    "./images": "./images.mjs"
+  },
   "files": [
-    "catalog.js"
-  ]
+    "catalog.js",
+    "*.mjs"
+  ],
+  "dependencies": {
+    "sanitize-html": "2.18.2",
+    "valibot": "1.6.0"
+  }
 }

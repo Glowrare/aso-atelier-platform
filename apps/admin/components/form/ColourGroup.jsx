@@ -61,7 +61,7 @@ const ColourGroup = ({
           changeHandler={(e) => {
             updateColourGroup({
               ...colourGroup,
-              price: parseFloat(e.target.value) || 0,
+              price: e.target.value === '' ? '' : Number(e.target.value),
             });
           }}
         />
@@ -75,8 +75,7 @@ const ColourGroup = ({
             })`}
             value={colourGroup.sizes?.find((s) => s.id === size)?.count || 0}
             changeHandler={(e) => {
-              const value =
-                e.target.value === '' ? '' : parseInt(e.target.value) || 0;
+              const value = e.target.value === '' ? '' : Number(e.target.value);
 
               const newSizes = colourGroup.sizes.some((s) => s.id === size)
                 ? colourGroup.sizes.map((s) =>

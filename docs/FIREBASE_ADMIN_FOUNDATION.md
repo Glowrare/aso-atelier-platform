@@ -99,3 +99,7 @@ The checks below record the original local foundation verification, before the l
 The upload route verifies server identity and strict administrator status before parsing multipart input. It validates PNG/JPEG filenames, media types, signatures, decoded image data and size limits before creating an object key and writing to local storage. The service-independent upload tests exercise the real handler and image decoder with identity and storage stubs. The integration suite separately checks anonymous and customer denial, administrator malformed-input handling, and synthetic local storage upload/read.
 
 Apply equivalent server-side authorization to the remaining admin mutation routes in future work. Production Firestore rules, claims/session architecture, payments and deployment remain separate tasks. Local upload checks do not establish comprehensive application or production security.
+
+## Product management
+
+Existing product POST/PATCH operations now use server administrator authorization and trusted Admin transactions. See [catalog and product management](CATALOG_FOUNDATION.md) for runtime validation, body limits, error statuses and compatibility. Other legacy mutations remain outside that authorization coverage.

@@ -1,6 +1,8 @@
 import { db } from '@/lib/firebase/firebase';
-import { doc, getDoc, updateDoc } from 'firebase/firestore';
-import { NextResponse } from 'next/server';
+import { doc, getDoc } from 'firebase/firestore';
+import { productHandlers } from '@/lib/products/server';
+
+export const runtime = 'nodejs';
 
 export async function GET(req) {
   try {
@@ -37,34 +39,4 @@ export async function GET(req) {
   }
 }
 
-export async function PATCH(req) {
-  try {
-    const { searchParams } = new URL(req.url);
-    const docId = searchParams.get('docId');
-    const body = await req.json();
-
-    if (!docId) {
-      return NextResponse.json(
-        { message: 'Missing required parameters: docId' },
-        { status: 400 }
-      );
-    }
-
-    const productRef = doc(db, 'allProducts', docId);
-
-    await updateDoc(productRef, body);
-
-    return NextResponse.json(
-      { success: true, message: 'Product updated successfully' },
-      { status: 200 }
-    );
-  } catch (error) {
-    console.error('Error saving product:', error);
-    return NextResponse.json(
-      { error: 'Failed to save product' },
-      { status: 500 }
-    );
-  }
-}
-
-export async function POST(req) {}
+export const PATCH = productHandlers.PATCH;

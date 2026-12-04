@@ -10,10 +10,28 @@ import {
 } from 'firebase/auth';
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { NextResponse } from 'next/server';
+import { readJsonBody, HttpInputError } from '@aso-atelier/firebase-server';
+
+export const runtime = 'nodejs';
 
 export async function POST(request) {
-  const { firstName, lastName, email, password, phoneNumber } =
-    await request.json();
+  let body;
+  try {
+    body = await readJsonBody(request);
+    if (!body || typeof body !== 'object' || Array.isArray(body))
+      throw new HttpInputError(400, 'Invalid signup request');
+  } catch (error) {
+    return NextResponse.json(
+      {
+        message:
+          error instanceof HttpInputError
+            ? error.message
+            : 'Invalid signup request',
+      },
+      { status: error instanceof HttpInputError ? error.status : 400 }
+    );
+  }
+  const { firstName, lastName, email, password, phoneNumber } = body;
 
   // Validate required fields
   if (!firstName || !lastName || !email || !password) {

@@ -49,15 +49,61 @@ function setup({ admin = true, authError, storageError } = {}) {
         body: form,
         headers: authenticated ? { Authorization: 'Bearer synthetic' } : {},
       });
-      const parse = request.formData.bind(request);
-      request.formData = () => {
+      const read = request.body.getReader.bind(request.body);
+      request.body.getReader = () => {
         parsed++;
-        return parse();
+        return read();
       };
       return handler(request);
     },
   };
 }
+
+test('uploads authorize before reading and return controlled service denials', async () => {
+  for (const [options, authenticated, status] of [
+    [{}, false, 401],
+    [{ admin: false }, true, 403],
+    [{ authError: new FoundationError('identity') }, true, 401],
+    [{ authError: new FoundationError('unavailable') }, true, 503],
+    [{ authError: new FoundationError('configuration') }, true, 503],
+  ]) {
+    const state = setup(options);
+    const response = await state.request(
+      new File([await read('valid-product.png')], 'product.png', {
+        type: 'image/png',
+      }),
+      authenticated
+    );
+    assert.equal(response.status, status);
+    assert.equal(state.parsed, 0);
+    assert.equal(state.writes.length, 0);
+    assert.doesNotMatch(
+      JSON.stringify(await response.json()),
+      /Internal service details/
+    );
+  }
+});
+
+test('uploads bound the multipart envelope before decoding or writing', async () => {
+  const handler = createUploadHandler({
+    verifyIdentity: async () => ({ uid: 'synthetic' }),
+    lookupAdministrator: async () => ({ isAdmin: true }),
+    uploadProductImage: async () => {
+      throw new Error('Must not write');
+    },
+  });
+  const response = await handler(
+    new Request('http://127.0.0.1/api/uploads', {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer synthetic',
+        'Content-Length': String(6 * 1024 * 1024 + 1),
+      },
+      body: 'not multipart',
+    })
+  );
+  assert.equal(response.status, 413);
+});
 
 for (const [name, type] of [
   ['valid-product.png', 'image/png'],
@@ -74,7 +120,7 @@ for (const [name, type] of [
     assert.equal(state.writes[0][2], type);
     assert.match(
       (await response.json()).url,
-      /products\/[0-9a-f-]{36}\.(png|jpg)$/,
+      /products\/[0-9a-f-]{36}\.(png|jpg)$/
     );
   });
 }
@@ -87,7 +133,7 @@ for (const [name, status] of [
   test(`${name}: rejected by API with zero writes`, async () => {
     const state = setup();
     const response = await state.request(
-      new File([await read(name)], name, { type: 'image/png' }),
+      new File([await read(name)], name, { type: 'image/png' })
     );
     assert.equal(response.status, status);
     assert.equal(state.writes.length, 0);

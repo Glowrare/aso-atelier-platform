@@ -58,7 +58,7 @@
  * @property {boolean} featured
  * @property {string} defaultColour
  * @property {boolean} [isCombo]
- * @property {ComboType} [comboType]
+ * @property {ComboType|''} [comboType] Empty when grouped inventory is disabled.
  * @property {boolean} [isOneSize]
  * @property {ProductColour[]} colours
  */

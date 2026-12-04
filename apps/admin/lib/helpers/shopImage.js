@@ -9,8 +9,10 @@ const shopOrigin = (
  * @returns {string}
  */
 export default function shopImage(src) {
-  if (!src || typeof src !== 'string') return src;
+  if (typeof src === 'string' && src.startsWith('blob:')) return src;
+  src = productImage(src);
   if (/^(https?:|blob:|data:)/i.test(src)) return src;
   if (src.startsWith('/')) return `${shopOrigin}${src}`;
   return src;
 }
+import { productImage } from '@aso-atelier/catalog/images';

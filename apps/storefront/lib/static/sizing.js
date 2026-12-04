@@ -25,4 +25,4 @@ export const BOTTOM_SIZES_LABEL = {
   xxl: { name: 'Size 40', label: '40' },
 };
 
-export const SIZES = ['xs', 's', 'm', 'l', 'xl', 'xxl'];
+export { SIZES } from '@aso-atelier/catalog/constants';

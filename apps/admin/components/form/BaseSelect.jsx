@@ -8,9 +8,11 @@ const BaseSelect = ({
   hasError = false,
   children,
 }) => {
+  const id = useId();
   return (
     <div className={className}>
       <label
+        htmlFor={id}
         className={`block text-base ${
           isRequired
             ? "after:ml-0.5 after:text-red-500 after:content-['*']"
@@ -20,6 +22,7 @@ const BaseSelect = ({
         {labelText}
       </label>
       <select
+        id={id}
         value={value}
         name={name}
         onChange={changeHandler}
@@ -34,3 +37,4 @@ const BaseSelect = ({
   );
 };
 export default BaseSelect;
+import { useId } from 'react';

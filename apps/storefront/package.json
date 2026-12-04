@@ -24,10 +24,10 @@
     "react-dom": "^18",
     "react-phone-number-input": "^3.4.11",
     "sharp": "0.35.5",
-    "stripe": "^17.4.0"
+    "stripe": "^17.4.0",
+    "@aso-atelier/catalog": "workspace:*"
   },
   "devDependencies": {
-    "@aso-atelier/catalog": "workspace:*",
     "eslint": "^8",
     "eslint-config-next": "14.2.35",
     "postcss": "^8.5.33",

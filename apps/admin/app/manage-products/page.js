@@ -13,7 +13,9 @@ import getAvailableProduct, {
 import { useEffect, useState } from 'react';
 
 const ManageProducts = () => {
-  const [productsList, setProductsList] = useState(/** @type {Product[]} */ ([]));
+  const [productsList, setProductsList] = useState(
+    /** @type {Product[]} */ ([])
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -126,7 +128,8 @@ const ManageProducts = () => {
                               {product.subcategory.toString() || 'NA'}
                             </td>
                             <td className="p-2">
-                              {getInventoryAvailability.isEmptyInventory
+                              {getInventoryAvailability(product)
+                                .isEmptyInventory
                                 ? 'Out of stock'
                                 : 'In stock'}
                             </td>

@@ -4,6 +4,7 @@ import getAvailableProduct, {
 } from '@/lib/helpers/getAvailableProduct';
 import kebabCase from 'lodash.kebabcase';
 import Image from 'next/image';
+import ProductImage from '@/components/ui/ProductImage';
 import Link from 'next/link';
 
 const ProductCard = ({ product }) => {
@@ -23,8 +24,8 @@ const ProductCard = ({ product }) => {
   return (
     <li className="overflow-hidden relative group">
       <div className="group-hover:scale-105 group-hover:shadow-md transition-transform duration-300">
-        <Image
-          src={product.image[0]}
+        <ProductImage
+          src={product.image}
           alt={product.name}
           width={1200}
           height={1600}
@@ -34,7 +35,9 @@ const ProductCard = ({ product }) => {
         />
       </div>
       <div className="pt-4">
-        <div className="font-abel text-xl text-brand-accessible">{product.name}</div>
+        <div className="font-abel text-xl text-brand-accessible">
+          {product.name}
+        </div>
         {isAvailableInventory.isEmptyInventory ? (
           <div className="text-sm mt-1">Out of stock</div>
         ) : (

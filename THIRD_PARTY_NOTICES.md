@@ -39,6 +39,10 @@ This document identifies the bundled third-party artwork and fonts listed below.
 
 ## Project imagery and typography
 
+The neutral `apps/storefront/public/images/product-placeholder.svg` is an original project asset made from simple SVG geometry and system-font text. It incorporates no third-party artwork or embedded font and is intended for distribution with the platform.
+
+Runtime catalog validation uses Valibot 1.6.0 ([source](https://github.com/fabian-hiller/valibot), MIT). Product rich-text sanitization uses sanitize-html 2.18.2 ([source](https://github.com/apostrophecms/apostrophe/tree/main/packages/sanitize-html), MIT). Their upstream license notices are distributed with the installed packages; this does not change the repository-wide licensing policy.
+
 The project owner created the AI-generated Aso Atelier imagery for this project and has authorized its retention and publication. This statement does not assign that provenance or a third-party license to other inherited assets.
 
 Both applications bundle the following Latin WOFF2 fonts in `assets/fonts/` and load them through `next/font/local`. One shared copy of each binary serves both applications; the Inter variable binary supplies the existing 400 and 700 weights, and Abel and Italianno each use weight 400. The existing `--font-inter`, `--font-abel` and `--font-italianno` CSS variables are retained. Production builds do not download fonts.
