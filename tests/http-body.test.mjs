@@ -16,6 +16,24 @@ const request = (body, headers = {}) =>
 const status = (expected) => (error) =>
   error instanceof HttpInputError && error.status === expected;
 
+test('byte reading rejects missing or invalid limits before consuming a body', async () => {
+  for (const limit of [undefined, NaN, Infinity, 0, -1, 1.5]) {
+    const body = request('12345678');
+    await assert.rejects(readBodyBytes(body, limit), RangeError);
+    assert.equal(body.bodyUsed, false);
+  }
+});
+
+test('locked bodies produce a controlled invalid-input error', async () => {
+  const body = request('{}');
+  const reader = body.body.getReader();
+  try {
+    await assert.rejects(readBodyBytes(body, 32), status(400));
+  } finally {
+    reader.releaseLock();
+  }
+});
+
 test('JSON reading enforces actual bytes without Content-Length and across UTF-8 boundaries', async () => {
   assert.deepEqual(await readJsonBody(request('{"a":1}'), 7), { a: 1 });
   const bytes = new TextEncoder().encode('"é"');

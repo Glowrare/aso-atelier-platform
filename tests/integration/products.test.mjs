@@ -101,6 +101,30 @@ test(
         }
       );
       await t.test(
+        'concurrent partial updates preserve independently changed fields',
+        async () => {
+          const name = `${owned.prefix} Concurrent update`;
+          const responses = await Promise.all([
+            jsonRequest(patchUrl, {
+              method: 'PATCH',
+              token: administrator,
+              body: { name },
+            }),
+            jsonRequest(patchUrl, {
+              method: 'PATCH',
+              token: administrator,
+              body: { featured: true },
+            }),
+          ]);
+          for (const response of responses) assert.equal(response.status, 200);
+          const changed = (await original.get()).data();
+          assert.equal(changed.name, name);
+          assert.equal(changed.featured, true);
+          assert.equal(changed.legacyNote, originalData.legacyNote);
+          assert.deepEqual(changed.colours, originalData.colours);
+        }
+      );
+      await t.test(
         'invalid updates and unknown colour references leave the product unchanged',
         async () => {
           const beforeUpdate = (await original.get()).data();

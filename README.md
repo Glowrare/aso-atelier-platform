@@ -16,7 +16,7 @@ The applications use Next.js 14.2.35, React 18.3.1 and Tailwind CSS 3.4.15, reta
 
 ## Prerequisites
 
-- Node.js 22, tested with **22.22.3** (`.nvmrc`).
+- Node.js 22.12.0 or newer within the 22.x line, tested with **22.22.3** (`.nvmrc`). The rich-text sanitizer requires at least 22.12.0.
 - pnpm **10.33.4**, pinned in `packageManager`.
 - Java 21 or newer for Firebase emulators; tested with Temurin 25.0.5.
 - Docker Engine/Desktop with Compose for local MinIO-compatible object storage.
@@ -164,7 +164,7 @@ Once both respond and local services are ready, run:
 pnpm.cmd test:integration
 ```
 
-These tests check HTTP rendering (including Add/Edit Product) and route isolation, matching synthetic product IDs, emulator sign-in, the actual admin storage utility's synthetic upload/read, and upload authentication/authorization before malformed-input validation. They never invoke payments or perform admin product/order mutations. Product mutation regressions exercise administrator success, anonymous/customer denial, invalid input and preserved catalog records. `pnpm.cmd test:security` separately checks profile ownership, role integrity and service-failure denial. Browser navigation/hydration requires a real browser check; HTTP results alone do not establish it.
+These tests check HTTP rendering (including Add/Edit Product) and route isolation, matching synthetic product IDs, emulator sign-in, the actual admin storage utility's synthetic upload/read, and upload authentication/authorization before malformed-input validation. They never invoke payments or modify original seed products or orders. Product mutation regressions create and clean up test-owned records to exercise administrator success, anonymous/customer denial, invalid input, concurrent partial updates and preserved catalog records. `pnpm.cmd test:security` separately checks profile ownership, role integrity and service-failure denial. Browser navigation/hydration requires a real browser check; HTTP results alone do not establish it.
 
 An invalid filter should fail with a nonzero exit:
 

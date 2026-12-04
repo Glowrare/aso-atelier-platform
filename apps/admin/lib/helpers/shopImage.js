@@ -1,3 +1,5 @@
+import { productImage } from '@aso-atelier/catalog/images';
+
 const shopOrigin = (
   process.env.NEXT_PUBLIC_SHOP_URL || 'http://localhost:3000'
 ).replace(/\/$/, '');
@@ -15,4 +17,3 @@ export default function shopImage(src) {
   if (src.startsWith('/')) return `${shopOrigin}${src}`;
   return src;
 }
-import { productImage } from '@aso-atelier/catalog/images';

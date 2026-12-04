@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 const BaseSelect = ({
   labelText,
   value,
@@ -37,4 +39,3 @@ const BaseSelect = ({
   );
 };
 export default BaseSelect;
-import { useId } from 'react';

@@ -7,13 +7,21 @@ export class HttpInputError extends Error {
 
 // Count actual bytes even for chunked requests or misleading Content-Length.
 export async function readBodyBytes(request, limit) {
+  if (!Number.isSafeInteger(limit) || limit <= 0) {
+    throw new RangeError('Body limit must be a positive safe integer');
+  }
   const declared = request.headers.get('content-length');
   if (declared && /^\d+$/.test(declared) && Number(declared) > limit) {
     await request.body?.cancel().catch(() => {});
     throw new HttpInputError(413, 'Request body is too large');
   }
   if (!request.body) throw new HttpInputError(400, 'Request body is required');
-  const reader = request.body.getReader();
+  let reader;
+  try {
+    reader = request.body.getReader();
+  } catch {
+    throw new HttpInputError(400, 'Unable to read request body');
+  }
   const chunks = [];
   let length = 0;
   try {
