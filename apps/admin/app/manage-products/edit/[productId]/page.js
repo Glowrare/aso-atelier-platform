@@ -15,6 +15,10 @@ import {
 import shopImage from '@/lib/helpers/shopImage';
 import { SIZES } from '@/lib/static/sizing';
 import { useEffect, useState } from 'react';
+import { validateProduct } from '@aso-atelier/catalog/validation';
+import { sanitizeProductDescription } from '@aso-atelier/catalog/rich-text';
+import { COLLECTION_SUBCATEGORIES_MAP } from '@aso-atelier/catalog/constants';
+import { productImage } from '@aso-atelier/catalog/images';
 import { v4 as uuidv4 } from 'uuid';
 import dynamic from 'next/dynamic';
 import 'react-quill/dist/quill.snow.css';
@@ -39,7 +43,8 @@ const EditProduct = ({ params }) => {
   const [description, setDescription] = useState('');
   const [subcategory, setSubcategory] = useState([]);
   const [category, setCategory] = useState('Men');
-  const [comboType, setComboType] = useState('womenToKids');
+  const [comboType, setComboType] = useState('');
+  const [defaultColour, setDefaultColour] = useState('');
   const [isCombo, setIsCombo] = useState(false);
   const [isOneSize, setIsOneSize] = useState(false);
   const [errors, setErrors] = useState({});
@@ -84,7 +89,10 @@ const EditProduct = ({ params }) => {
         id: uuidv4(),
         colour: '',
         price: 0,
-        sizes: SIZES.map((size) => ({ id: size, count: 0 })),
+        sizes: (isOneSize ? ['os'] : SIZES).map((size) => ({
+          id: size,
+          count: 0,
+        })),
       },
     ]);
   };
@@ -93,60 +101,49 @@ const EditProduct = ({ params }) => {
     setColours((prev) => prev.filter((group) => group.id !== id));
   };
 
+  const productDraft = (uploadedImageUrl) => ({
+    category,
+    colours,
+    description,
+    featured: isFeatured,
+    name: prodName.trim(),
+    defaultColour: colours.some((group) => group.colour === defaultColour)
+      ? defaultColour
+      : colours[0]?.colour,
+    image: uploadedImageUrl ? [uploadedImageUrl] : imageUrls,
+    subcategory,
+    isCombo: Boolean(isCombo),
+    isOneSize: Boolean(isOneSize),
+    comboType: isCombo ? comboType : '',
+  });
+
   const validateForm = () => {
-    let validationErrors = {};
-
-    if (!prodName.trim()) {
-      validationErrors.prodName = 'Product name cannot be empty.';
-    }
-
-    if (
-      !['Accessories', 'Matching'].includes(category) &&
-      subcategory.length === 0
-    ) {
-      validationErrors.subcategory =
-        'At least one subcategory must be selected.';
-    }
-
-    if (colours.length === 0) {
-      validationErrors.colours = 'At least one colour must be added.';
-    } else {
-      colours.forEach((colourGroup) => {
-        if (!colourGroup.colour) {
-          validationErrors[`colour_${colourGroup.id}`] =
-            'Colour cannot be empty.';
-        }
-        if (colourGroup.price <= 0) {
-          validationErrors[`price_${colourGroup.id}`] =
-            'Price must be greater than zero.';
-        }
-
-        let hasValidSize = false;
-
-        // For combo products, validate nested sizes for top and bottom
-        if (isCombo && colourGroup.sizes) {
-          const sizeGroups = Object.values(colourGroup.sizes); // Assuming sizes are structured as an object with top and bottom as keys
-          hasValidSize = sizeGroups.some((group) =>
-            group.some((size) => size.count > 0),
-          );
-        } else {
-          // For non-combo products, validate sizes directly
-          hasValidSize = colourGroup.sizes.some((size) => size.count > 0);
-        }
-
-        if (!hasValidSize) {
-          validationErrors[`sizes_${colourGroup.id}`] =
-            'At least one size must have a quantity greater than zero.';
-        }
+    try {
+      validateProduct(productDraft());
+      setErrors({});
+      return true;
+    } catch (error) {
+      setErrors({
+        product:
+          error.issues?.map((issue) => issue.message).join('. ') ||
+          'Invalid product',
       });
+      return false;
     }
+  };
 
-    if (!description.trim()) {
-      validationErrors.description = 'Description cannot be empty.';
-    }
-
-    setErrors(validationErrors);
-    return Object.keys(validationErrors).length === 0;
+  const changeCategory = (nextCategory) => {
+    const nextCombo = nextCategory === 'Matching';
+    if (nextCombo !== Boolean(isCombo) || isOneSize) setColours([]);
+    setCategory(nextCategory);
+    setSubcategory((previous) =>
+      previous.filter((id) =>
+        CATEGORY_TO_SUBCATEGORY_MAP[nextCategory].includes(id)
+      )
+    );
+    setIsCombo(nextCombo);
+    setIsOneSize(false);
+    setComboType(nextCombo ? 'womenToKids' : '');
   };
 
   const handleImageChange = (e) => {
@@ -204,96 +201,38 @@ const EditProduct = ({ params }) => {
     if (imageFile) {
       try {
         uploadedImageUrl = await uploadProductImage();
-        setImageUrls((prevUrls) => [...prevUrls, uploadedImageUrl]);
       } catch (error) {
         console.error('Failed to upload image:', error);
         return;
       }
     }
 
-    /** @type {Product} */
-    const newAccessoryProduct = {
-      category,
-      colours,
-      defaultColour: colours[0]?.colour,
-      description,
-      featured: isFeatured,
-      image: uploadedImageUrl ? [uploadedImageUrl] : imageUrls,
-      isOneSize,
-      name: prodName.trim(),
-      subcategory: [],
-    };
-
-    /** @type {Product} */
-    const newComboProduct = {
-      category,
-      colours,
-      comboType,
-      defaultColour: colours[0]?.colour,
-      description,
-      featured: isFeatured,
-      image: uploadedImageUrl ? [uploadedImageUrl] : imageUrls,
-      isCombo: true,
-      name: prodName.trim(),
-      subcategory,
-    };
-
-    /** @type {Product} */
-    const newProduct = {
-      category,
-      colours,
-      defaultColour: colours[0]?.colour,
-      description,
-      featured: isFeatured,
-      image: uploadedImageUrl ? [uploadedImageUrl] : imageUrls,
-      name: prodName.trim(),
-      subcategory,
-    };
-
-    const prodToAdd = () => {
-      if (isCombo) {
-        return newComboProduct;
-      }
-      if (category === 'Accessories') {
-        return newAccessoryProduct;
-      }
-      return newProduct;
-    };
-
     setLoading(true);
-    const response = await fetch(`/api/products/by-id?docId=${productId}`, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(prodToAdd()),
-    });
-    if (response.ok) {
+    try {
+      if (!user) throw new Error('Sign in as an administrator before saving');
+      const token = await user.getIdToken();
+      const response = await fetch(
+        `/api/products/by-id?docId=${encodeURIComponent(productId)}`,
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(validateProduct(productDraft(uploadedImageUrl))),
+        }
+      );
+      const payload = await response.json();
+      if (!response.ok)
+        throw new Error(payload.error || 'Unable to save product');
       handleSuccess(showToast, 'Product updated successfully');
-      setLoading(false);
       router.push('/manage-products');
-    } else {
-      handleError(showToast, 'Something went wrong');
+    } catch (error) {
+      handleError(showToast, error.message || 'Unable to save product');
+    } finally {
       setLoading(false);
     }
   };
-
-  useEffect(() => {
-    if (
-      category === 'Men' &&
-      subcategory.length === 1 &&
-      subcategory[0] === 'African' &&
-      comboType === 'topBottom'
-    ) {
-      setIsCombo(true);
-    }
-    if (category === 'Matching') {
-      setIsCombo(true);
-    }
-    if (category === 'Matching' && comboType === '') {
-      setComboType('womenToKids');
-    }
-  }, [category, comboType, subcategory]);
 
   useEffect(() => {
     let isMounted = true;
@@ -314,21 +253,22 @@ const EditProduct = ({ params }) => {
           setProdName(productData.name);
           setIsFeatured(productData.featured);
           // Loaded groups need unique editor IDs for independent updates and removal.
-          setColours(productData.colours.map((group) => ({ ...group, id: uuidv4() })));
-          setDescription(productData.description);
+          setColours(
+            productData.colours.map((group) => ({ ...group, id: uuidv4() }))
+          );
+          setDescription(sanitizeProductDescription(productData.description));
           setSubcategory(productData.subcategory);
           setCategory(productData.category);
           // setError(null);
-          setPreviewUrl(productData.image[0]);
-          setImageUrls([productData.image[0]]);
-          if (productData.category === 'Accessories') {
-            setIsOneSize(productData.isOneSize);
-          }
+          setPreviewUrl(productImage(productData.image));
+          setImageUrls(productData.image || []);
+          setDefaultColour(productData.defaultColour);
+          setIsOneSize(Boolean(productData.isOneSize));
           if (productData.isCombo) {
             setIsCombo(productData.isCombo);
             setComboType(productData.comboType);
           } else {
-            setIsCombo('');
+            setIsCombo(false);
             setComboType('');
           }
           setIsFetching(false);
@@ -367,6 +307,9 @@ const EditProduct = ({ params }) => {
           onSubmit={submitHandler}
           className="max-w-xl bg-white rounded-xl mx-auto py-5 px-2 lg:px-8"
         >
+          <div role="alert" className="text-red-600 mb-4">
+            {errors.product}
+          </div>
           <BaseInput
             labelText="Product Name"
             className="mb-4"
@@ -380,7 +323,7 @@ const EditProduct = ({ params }) => {
             labelText="Category"
             className="mb-4"
             value={category}
-            changeHandler={(e) => setCategory(e.target.value)}
+            changeHandler={(e) => changeCategory(e.target.value)}
           >
             {COLLECTION_CATEGORIES.map((category) => (
               <option key={category} value={category}>
@@ -394,17 +337,12 @@ const EditProduct = ({ params }) => {
                 <div>Select Subcategory(ies)</div>
                 <div className="flex gap-6">
                   {CATEGORY_TO_SUBCATEGORY_MAP[category].map((subCatg) => {
-                    const subCatgValue =
-                      subCatg === 'African Print'
-                        ? 'African'
-                        : subCatg === 'Matching Sets'
-                          ? 'Matching'
-                          : subCatg;
+                    const subCatgValue = subCatg;
                     return (
                       <BaseInput
                         className="mb-6 flex items-center gap-2"
                         type="checkbox"
-                        labelText={subCatg}
+                        labelText={COLLECTION_SUBCATEGORIES_MAP[subCatg].name}
                         key={subCatgValue}
                         value={subCatgValue}
                         changeHandler={handleCheckboxChange}
@@ -423,6 +361,7 @@ const EditProduct = ({ params }) => {
           {category === 'Matching' && (
             <BaseSelect
               labelText="Select Matching Combination"
+              value={comboType}
               className="mb-4"
               changeHandler={(e) => setComboType(e.target.value)}
             >
@@ -443,8 +382,10 @@ const EditProduct = ({ params }) => {
               changeHandler={(e) => {
                 if (e.target.checked) {
                   setIsOneSize(true);
+                  setColours([]);
                 } else {
                   setIsOneSize(false);
+                  setColours([]);
                 }
               }}
             />
@@ -461,6 +402,8 @@ const EditProduct = ({ params }) => {
                 changeHandler={(e) => {
                   if (e.target.checked) {
                     setComboType('topBottom');
+                    setIsCombo(true);
+                    setColours([]);
                   } else {
                     setComboType('');
                     setIsCombo(false);
@@ -472,8 +415,7 @@ const EditProduct = ({ params }) => {
           {isCombo ? (
             <div className="mt-4 mb-6">
               <ColourGroupCombo
-                isNew={false}
-                preloadedColours={colours[0]}
+                colours={colours}
                 setColours={setColours}
                 comboType={comboType}
               />
@@ -616,7 +558,11 @@ const EditProduct = ({ params }) => {
           {errors.description && (
             <p className="text-red-500 text-sm">{errors.description}</p>
           )}
-          <StyledButton isSubmitBtn={true} btnText="Submit" />
+          <StyledButton
+            isSubmitBtn={true}
+            btnText="Submit"
+            isDisabled={loading}
+          />
         </form>
       )}
       {loading && (

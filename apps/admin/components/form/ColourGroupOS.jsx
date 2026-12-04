@@ -59,7 +59,7 @@ const ColourGroupOS = ({
           changeHandler={(e) => {
             updateColourGroup({
               ...colourGroup,
-              price: parseFloat(e.target.value) || 0,
+              price: e.target.value === '' ? '' : Number(e.target.value),
             });
           }}
         />
@@ -67,16 +67,11 @@ const ColourGroupOS = ({
       <div className="grid grid-cols-3 gap-4 mt-4">
         <BaseInput
           labelText="Quantity"
-          value={colourGroup.sizes.find((s) => s.id === 'xs')?.count || 0}
+          value={colourGroup.sizes[0]?.count || 0}
           changeHandler={(e) => {
-            const value =
-              e.target.value === '' ? '' : parseInt(e.target.value) || 0;
+            const value = e.target.value === '' ? '' : Number(e.target.value);
 
-            const newSizes = colourGroup.sizes.some((s) => s.id === 'xs')
-              ? colourGroup.sizes.map((s) =>
-                  s.id === 'xs' ? { ...s, count: value } : s
-                )
-              : [...colourGroup.sizes, { id: 'xs', count: value }]; // Add new size if missing
+            const newSizes = [{ id: 'os', count: value }];
 
             updateColourGroup({ ...colourGroup, sizes: newSizes });
           }}

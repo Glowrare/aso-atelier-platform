@@ -30,7 +30,8 @@ import {
   COLLECTION_CATEGORIES_REF,
 } from '@/lib/static/categories';
 import { SIZES } from '@/lib/static/sizing';
-import Image from 'next/image';
+import Image from '@/components/ui/ProductImage';
+import { productImage } from '@aso-atelier/catalog/images';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
@@ -78,22 +79,18 @@ const ProductView = ({ params }) => {
 
   const updateColour = (colourId) => {
     setSelectedColour(colourId);
-
     const selectedColourSizes = product.colours.find(
       (colour) => colour.colour === colourId
     ).sizes;
-    const sizeCountMap = getAllSizesAndCounts(selectedColourSizes);
-    setAvailableQuantities(sizeCountMap);
-    if (sizeCountMap[selectedSize] === 0) {
-      setSelectedSize(getFirstAvailableSizeNormal(selectedColourSizes));
-    }
-
-    const productCount = getCountByColourAndSize(
-      product,
-      colourId,
-      selectedSize
+    const nextSize =
+      selectedColourSizes.find(
+        (size) => size.id === selectedSize && size.count > 0
+      ) || getFirstAvailableSizeNormal(selectedColourSizes);
+    setSelectedSize(nextSize?.id || selectedColourSizes[0]?.id || 'xs');
+    setAvailableQuantity(nextSize?.count || 0);
+    setAvailableQuantities(
+      product.isOneSize ? {} : getAllSizesAndCounts(selectedColourSizes)
     );
-    setAvailableQuantity(productCount);
   };
 
   const updateSize = (size, group) => {
@@ -126,7 +123,7 @@ const ProductView = ({ params }) => {
       maxQty: availableQuantity,
       price: itemPrice,
       category: category,
-      image: product.image[0],
+      image: productImage(product.image),
       name: product.name,
       isCombo: product.isCombo,
       isOneSize: product.isOneSize,
@@ -223,9 +220,7 @@ const ProductView = ({ params }) => {
               getFirstAvailableSizeNormal(defaultColourSizes);
             setSelectedSize(firstNonZeroSize?.id || 'xs');
             setAvailableQuantity(firstNonZeroSize?.count || 0);
-            setAvailableQuantities(
-              getAllSizesAndCounts(defaultColourSizes)
-            );
+            setAvailableQuantities(getAllSizesAndCounts(defaultColourSizes));
           }
           setError(null);
         }
@@ -280,7 +275,7 @@ const ProductView = ({ params }) => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <Image
-              src={product.image[0]}
+              src={product.image}
               alt={product.name}
               width={1200}
               height={1600}
@@ -292,7 +287,10 @@ const ProductView = ({ params }) => {
           <div>
             <div className="text-2xl">{product.name}</div>
             <div className="font-bold text-3xl">
-              CAD ${Number(getPriceByColour(product, selectedColour) || 0).toFixed(2)}
+              CAD $
+              {Number(getPriceByColour(product, selectedColour) || 0).toFixed(
+                2
+              )}
             </div>
 
             <div className="text-base mb-6">

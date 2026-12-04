@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./index.js",
+    "./http": { "node": "./http.js", "default": "./unsupported.js" },
     "./internal": { "node": "./core.js", "default": "./unsupported.js" }
   },
   "dependencies": { "firebase-admin": "^13.0.0", "server-only": "0.0.1" }

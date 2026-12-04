@@ -10,128 +10,154 @@ import {
   SIZES_LABEL,
 } from '@/lib/static/sizing';
 import { COMBO_TYPES } from '@/lib/static/categories';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 
-const ColourGroupCombo = ({
-  setColours,
-  comboType,
-  preloadedColours = null,
-  isNew = true,
-}) => {
+const emptyStock = () => SIZES.map((id) => ({ id, count: 0 }));
+
+export default function ColourGroupCombo({ setColours, colours, comboType }) {
   const { colours: loadedColours } = useColours();
-  const [colourGroup, setColourGroup] = useState(null);
-
+  const groups = COMBO_TYPES[comboType];
   useEffect(() => {
-    if (isNew || !preloadedColours) {
-      setColourGroup({
-        id: uuidv4(),
-        colour: loadedColours[0].id,
-        price: 0,
-        sizes: {
-          [COMBO_TYPES[comboType][0]]: SIZES.map((size) => ({
-            count: 0,
-            id: size,
-          })),
-          [COMBO_TYPES[comboType][1]]: SIZES.map((size) => ({
-            count: 0,
-            id: size,
-          })),
-        },
-      });
-    } else {
-      setColourGroup(preloadedColours);
-    }
-  }, [comboType, isNew, loadedColours, preloadedColours]);
-
-  useEffect(() => {
-    if (colourGroup) {
-      setColours((prevColours) => {
-        const index = prevColours.findIndex(
-          (group) => group.id === colourGroup.id
-        );
-        if (index !== -1) {
-          const updatedColours = [...prevColours];
-          updatedColours[index] = colourGroup;
-          return updatedColours;
-        } else {
-          return [colourGroup];
-        }
-      });
-    }
-  }, [colourGroup, setColours]);
-
-  if (!colourGroup) return null; // Prevent rendering before state is initialized
-
+    if (!groups) return;
+    setColours((previous) => {
+      if (!previous.length) {
+        return [
+          {
+            id: uuidv4(),
+            colour: loadedColours[0]?.id || '',
+            price: 0,
+            sizes: Object.fromEntries(
+              groups.map((group) => [group, emptyStock()])
+            ),
+          },
+        ];
+      }
+      if (
+        previous.every(
+          (item) =>
+            !Array.isArray(item.sizes) &&
+            Object.keys(item.sizes).length === groups.length &&
+            groups.every((group) => Array.isArray(item.sizes[group]))
+        )
+      )
+        return previous;
+      return previous.map((item) => ({
+        ...item,
+        sizes: Object.fromEntries(
+          groups.map((group) => [
+            group,
+            Array.isArray(item.sizes?.[group])
+              ? item.sizes[group]
+              : emptyStock(),
+          ])
+        ),
+      }));
+    });
+  }, [groups, loadedColours, setColours]);
+  if (!groups) return null;
+  const update = (id, changes) =>
+    setColours((previous) =>
+      previous.map((item) => (item.id === id ? { ...item, ...changes } : item))
+    );
   return (
-    <div className="border border-gray-400 rounded p-4 mb-4">
-      <div className="grid grid-col-2 gap-4">
-        <BaseSelect
-          labelText="Colour"
-          value={colourGroup.colour}
-          changeHandler={(e) => {
-            setColourGroup({ ...colourGroup, colour: e.target.value });
-          }}
-        >
-          {loadedColours.map((colour) => (
-            <option key={colour.id} value={colour.id}>
-              {colour.name}
-            </option>
-          ))}
-        </BaseSelect>
-        <BaseInput
-          labelText="Price"
-          value={colourGroup.price || ''}
-          changeHandler={(e) => {
-            setColourGroup({
-              ...colourGroup,
-              price: parseFloat(e.target.value) || 0,
-            });
-          }}
-        />
-      </div>
-      {COMBO_TYPES[comboType].map((type) => (
-        <div key={type} className="border border-gray-300 rounded-lg p-2 my-2">
-          <div>{type} Sizes</div>
-
-          <div className="grid grid-cols-3 gap-4 mt-4">
-            {SIZES.map((size) => (
-              <BaseInput
-                key={size}
-                labelText={`Qty(${
-                  type === 'Kids'
-                    ? KIDS_SIZES_LABEL[size].label
-                    : type === 'Bottom'
-                    ? BOTTOM_SIZES_LABEL[size].label
-                    : SIZES_LABEL[size].label
-                })`}
-                value={
-                  colourGroup.sizes[type]?.find((s) => s.id === size)?.count ||
-                  0
-                }
-                changeHandler={(e) => {
-                  const value =
-                    e.target.value === '' ? '' : parseInt(e.target.value) || 0;
-
-                  const newSizes = colourGroup.sizes[type].map((s) =>
-                    s.id === size ? { ...s, count: value } : s
-                  );
-
-                  setColourGroup({
-                    ...colourGroup,
-                    sizes: {
-                      ...colourGroup.sizes,
-                      [type]: newSizes,
-                    },
-                  });
-                }}
-              />
+    <div>
+      {colours.map((item) => (
+        <div key={item.id} className="border border-gray-400 rounded p-4 mb-4">
+          <BaseSelect
+            labelText="Colour"
+            value={item.colour}
+            changeHandler={(event) =>
+              update(item.id, { colour: event.target.value })
+            }
+          >
+            <option value="">Select a Colour</option>
+            {loadedColours.map((colour) => (
+              <option key={colour.id} value={colour.id}>
+                {colour.name}
+              </option>
             ))}
-          </div>
+          </BaseSelect>
+          <BaseInput
+            labelText="Price"
+            value={item.price}
+            changeHandler={(event) =>
+              update(item.id, {
+                price:
+                  event.target.value === '' ? '' : Number(event.target.value),
+              })
+            }
+          />
+          {groups.map((group) => (
+            <div
+              key={group}
+              className="border border-gray-300 rounded-lg p-2 my-2"
+            >
+              <div>{group} Sizes</div>
+              <div className="grid grid-cols-3 gap-4 mt-4">
+                {SIZES.map((size) => (
+                  <BaseInput
+                    key={size}
+                    labelText={`Qty(${group === 'Kids' ? KIDS_SIZES_LABEL[size].label : group === 'Bottom' ? BOTTOM_SIZES_LABEL[size].label : SIZES_LABEL[size].label})`}
+                    value={
+                      item.sizes[group]?.find((stock) => stock.id === size)
+                        ?.count ?? 0
+                    }
+                    changeHandler={(event) =>
+                      update(item.id, {
+                        sizes: {
+                          ...item.sizes,
+                          [group]: SIZES.map((id) => ({
+                            id,
+                            count:
+                              id === size
+                                ? event.target.value === ''
+                                  ? ''
+                                  : Number(event.target.value)
+                                : (item.sizes[group]?.find(
+                                    (stock) => stock.id === id
+                                  )?.count ?? 0),
+                          })),
+                        },
+                      })
+                    }
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
+          {colours.length > 1 && (
+            <button
+              type="button"
+              onClick={() =>
+                setColours((previous) =>
+                  previous.filter((other) => other.id !== item.id)
+                )
+              }
+            >
+              Remove Colour Group
+            </button>
+          )}
         </div>
       ))}
+      <button
+        type="button"
+        onClick={() =>
+          setColours((previous) => [
+            ...previous,
+            {
+              id: uuidv4(),
+              colour: '',
+              price: 0,
+              sizes: Object.fromEntries(
+                groups.map((group) => [group, emptyStock()])
+              ),
+            },
+          ])
+        }
+      >
+        + Add New Colour
+      </button>
     </div>
   );
-};
-
-export default ColourGroupCombo;
+}

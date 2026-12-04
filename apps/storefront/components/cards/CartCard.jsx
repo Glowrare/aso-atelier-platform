@@ -3,7 +3,7 @@
 import { useColours } from '@/context/ColoursContext';
 import { getColourDetailsById } from '@/lib/helpers/getColourDetailsById';
 import { KIDS_SIZES_LABEL, SIZES_LABEL } from '@/lib/static/sizing';
-import Image from 'next/image';
+import Image from '@/components/ui/ProductImage';
 import Delete from '../icons/Delete';
 
 const calculateTotal = (qty, price) => {
