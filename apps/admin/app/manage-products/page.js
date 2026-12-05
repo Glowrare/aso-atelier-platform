@@ -2,6 +2,7 @@
 
 import Spinner from '@/components/anim/Spinner';
 import SidebarLayout from '@/components/layout/SidebarLayout';
+import CsvImportPanel from '@/components/products/CsvImportPanel';
 import HeadingOne from '@/components/typography/HeadingOne';
 import AltStyledButton from '@/components/ui/AltStyledButton';
 import StyledButton from '@/components/ui/StyledButton';
@@ -77,6 +78,7 @@ const ManageProducts = () => {
       <div className="flex gap-4 justify-end mb-8">
         <StyledLink linkText="+ Add New" path="/manage-products/add" />
       </div>
+      <CsvImportPanel />
       {loading ? (
         <div>
           <Spinner spinnerHeight="h-20" spinnerWidth="h-20" />
