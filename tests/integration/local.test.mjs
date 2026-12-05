@@ -4,6 +4,8 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { root } from '../../scripts/local-services.mjs';
 import {
+  LOCAL_ADMIN_ORIGIN,
+  LOCAL_STOREFRONT_ORIGIN,
   initializeLocalTests,
   localFetch,
   signIn,
@@ -14,14 +16,14 @@ await initializeLocalTests();
 await waitForLocalServices();
 
 test('representative routes respond independently with the correct application metadata', async () => {
-  for (const [port, title, routes] of [
+  for (const [origin, title, routes] of [
     [
-      3000,
+      LOCAL_STOREFRONT_ORIGIN,
       'Aso Atelier',
       ['/', '/about-us', '/collections', '/cart', '/login'],
     ],
     [
-      3001,
+      LOCAL_ADMIN_ORIGIN,
       'Admin Portal',
       [
         '/',
@@ -33,24 +35,24 @@ test('representative routes respond independently with the correct application m
     ],
   ]) {
     for (const route of routes) {
-      const response = await localFetch(`http://127.0.0.1:${port}${route}`);
-      assert.equal(response.status, 200, `${port}${route}`);
+      const response = await localFetch(`${origin}${route}`);
+      assert.equal(response.status, 200, `${origin}${route}`);
       assert.ok((await response.text()).includes(title));
     }
   }
   assert.equal(
-    (await localFetch('http://127.0.0.1:3001/about-us')).status,
+    (await localFetch(`${LOCAL_ADMIN_ORIGIN}/about-us`)).status,
     404
   );
-  const custom = await localFetch('http://127.0.0.1:3000/aso-custom');
+  const custom = await localFetch(`${LOCAL_STOREFRONT_ORIGIN}/aso-custom`);
   assert.equal(custom.status, 200);
   assert.ok((await custom.text()).includes('Made to order'));
 });
 
 test('both applications retrieve the same seeded product IDs', async () => {
   const responses = await Promise.all([
-    localFetch('http://127.0.0.1:3000/api/get-collection'),
-    localFetch('http://127.0.0.1:3001/api/products'),
+    localFetch(`${LOCAL_STOREFRONT_ORIGIN}/api/get-collection`),
+    localFetch(`${LOCAL_ADMIN_ORIGIN}/api/products`),
   ]);
   for (const response of responses) assert.equal(response.status, 200);
   const [shop, admin] = await Promise.all(
@@ -65,7 +67,7 @@ test('both applications retrieve the same seeded product IDs', async () => {
     admin.map((product) => product.id).sort()
   );
   const response = await localFetch(
-    'http://127.0.0.1:3000/api/get-collection/by-id?docId=seed-cream-tunic'
+    `${LOCAL_STOREFRONT_ORIGIN}/api/get-collection/by-id?docId=seed-cream-tunic`
   );
   assert.equal(response.status, 200);
   assert.equal((await response.json()).primaryProduct.name, 'Cream Tunic');
@@ -113,7 +115,7 @@ test('actual admin storage utility uploads and reads a synthetic local image', a
 });
 
 test('upload authorization, malformed input and missing/nonexistent products are rejected', async () => {
-  const uploadUrl = 'http://127.0.0.1:3001/api/uploads';
+  const uploadUrl = `${LOCAL_ADMIN_ORIGIN}/api/uploads`;
   assert.equal(
     (await localFetch(uploadUrl, { method: 'POST', body: new FormData() }))
       .status,
@@ -143,13 +145,13 @@ test('upload authorization, malformed input and missing/nonexistent products are
   assert.equal(invalid.status, 400);
   assert.equal((await invalid.json()).error, 'No image file provided');
   assert.equal(
-    (await localFetch('http://127.0.0.1:3001/api/products/by-id')).status,
+    (await localFetch(`${LOCAL_ADMIN_ORIGIN}/api/products/by-id`)).status,
     400
   );
   assert.equal(
     (
       await localFetch(
-        'http://127.0.0.1:3001/api/products/by-id?docId=seed-does-not-exist'
+        `${LOCAL_ADMIN_ORIGIN}/api/products/by-id?docId=seed-does-not-exist`
       )
     ).status,
     404

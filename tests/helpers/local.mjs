@@ -3,6 +3,9 @@ import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { prepareLocalEnvironment } from '../../scripts/firebase-test-environment.mjs';
 
+export const LOCAL_ADMIN_ORIGIN = 'http://127.0.0.1:3001';
+export const LOCAL_STOREFRONT_ORIGIN = 'http://127.0.0.1:3000';
+
 export const initializeLocalTests = () => prepareLocalEnvironment();
 
 export function localFetch(url, options = {}) {

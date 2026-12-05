@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  LOCAL_STOREFRONT_ORIGIN,
   initializeLocalTests,
   localFetch,
   waitForLocalServices,
@@ -10,7 +11,7 @@ import { getAdminServices } from '../../packages/firebase-server/core.js';
 await initializeLocalTests();
 await waitForLocalServices([3000]);
 const { auth, db } = getAdminServices();
-const origin = 'http://127.0.0.1:3000';
+const origin = LOCAL_STOREFRONT_ORIGIN;
 const password = 'Synthetic#2026';
 
 async function request(method, body, token) {

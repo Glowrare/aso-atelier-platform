@@ -38,3 +38,9 @@ export const MATCHING_SET = {
 export const PAIR_SIZE = { topBottom: ['Top', 'Bottom'] };
 export const COMBO_TYPES = { ...MATCHING_SET, ...PAIR_SIZE };
 export const SIZES = ['xs', 's', 'm', 'l', 'xl', 'xxl'];
+
+// Supplier interchange column order only; no parsing or validation behavior.
+export const SUPPLIER_CSV_COLUMNS = Object.freeze([
+  'sku', 'name', 'category', 'subcategory', 'description', 'colour', 'price',
+  ...SIZES,
+]);
