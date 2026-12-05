@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  LOCAL_ADMIN_ORIGIN,
+  LOCAL_STOREFRONT_ORIGIN,
   initializeLocalTests,
   waitForLocalServices,
   signIn,
@@ -14,7 +16,7 @@ import { getAdminServices } from '../../packages/firebase-server/core.js';
 await initializeLocalTests();
 await waitForLocalServices();
 const { db } = getAdminServices();
-const origin = 'http://127.0.0.1:3001/api/products';
+const origin = `${LOCAL_ADMIN_ORIGIN}/api/products`;
 
 test(
   'product HTTP mutations authorize, validate complete state and preserve existing catalog',
@@ -197,7 +199,7 @@ test(
               200
             );
             const shopResponse = await localFetch(
-              `http://127.0.0.1:3000/api/get-collection/by-id?docId=${createdId}`
+              `${LOCAL_STOREFRONT_ORIGIN}/api/get-collection/by-id?docId=${createdId}`
             );
             assert.equal(shopResponse.status, 200);
             const actual = (await shopResponse.json()).primaryProduct;
@@ -251,7 +253,7 @@ test(
             );
           }
           const response = await localFetch(
-            'http://127.0.0.1:3000/images/product-placeholder.svg'
+            `${LOCAL_STOREFRONT_ORIGIN}/images/product-placeholder.svg`
           );
           assert.equal(response.status, 200);
           assert.match(await response.text(), /Image pending/);

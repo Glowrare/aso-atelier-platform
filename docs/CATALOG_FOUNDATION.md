@@ -38,6 +38,14 @@ The current Next image remote-host allowlist remains in effect. Syntax validatio
 
 ## Local regression checks
 
+`escapeHtmlText(value)` from the `rich-text` subpath encodes a string for HTML element text (`&`, `<`, `>`). It rejects non-strings, preserves quotes and Unicode, and escapes existing entities again. It is not an attribute, URL, script or rich-text encoder; ordinary React text needs no manual encoding.
+
+`SUPPLIER_CSV_COLUMNS` in `constants` is the frozen supplier column order (`sku` through `xxl`). It defines an interchange header only, with no parser, accepted-value policy, product mapping or import behavior.
+
+Tests share `LOCAL_ADMIN_ORIGIN` and `LOCAL_STOREFRONT_ORIGIN` from `tests/helpers/local.mjs`. The existing loopback restrictions still apply. `tests/helpers/csv.mjs` provides `csvRow(values)` for cell quoting and `csvDocument(header, rows, { lineEnding, bom })` for assembly of already encoded records. These helpers do not interpret values or validate column counts. Empty cells are quoted so an empty one-column record remains explicit; null and undefined become empty cells. Malformed raw records can be supplied to the document helper unchanged.
+
+`tests/fixtures/catalog-csv.mjs` contains synthetic rows, the shared header and `supplierCsvRow(overrides)` for changing flat input cells. Its defaults use existing synthetic colour IDs. Fixed sample identifiers are test inputs; tests that write records must use their own ownership identifiers. Production code must not import test helpers or fixtures. CSV escaping preserves formula-like text and does not make an exported file safe for spreadsheet execution.
+
 Run `pnpm test`, `pnpm test:components`, `pnpm lint`, and both application builds. With owned local emulators, MinIO and both apps running, run `pnpm local:check test:security` and `pnpm local:check test:integration`.
 
 `tests/helpers/local.mjs` shares safe environment preparation, restricted loopback requests, in-memory synthetic sign-in, readiness checks and ownership-checked temporary product cleanup. `tests/helpers/products.mjs` creates independent fixture copies. HTTP product regressions verify denied mutations, complete/partial validation, safe rich text, byte limits, standard/one-size/grouped inventory and exact preservation of the pre-existing catalog. No fixture product is edited by those tests.
