@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 
 const WORKLOADS = ['storefront', 'admin', 'workspace'];
 const SHARED = ['packages/ui/', 'packages/firebase-server/', 'packages/catalog/'];
-const DOCS = new Set(['README.md', 'THIRD_PARTY_NOTICES.md']);
+const DOCS = new Set(['README.md']);
 const all = () => ({ storefront: true, admin: true, workspace: true });
 
 export function detectImpact(paths) {

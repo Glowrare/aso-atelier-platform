@@ -1,5 +1,5 @@
 // Google Material Symbols call-sharp; Apache-2.0.
-// SVG adapted to React; see THIRD_PARTY_NOTICES.md.
+// SVG adapted to React; see licenses/MaterialSymbols-Apache-2.0.txt.
 const Call = ({ width = 24, height = 24, className }) => {
   return (
     <svg

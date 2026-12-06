@@ -1,5 +1,5 @@
 // Boxicons chat, Copyright (c) 2015-2021 Aniket Suvarna; MIT.
-// SVG adapted to React; see THIRD_PARTY_NOTICES.md.
+// SVG adapted to React; see licenses/Boxicons-MIT.txt.
 const Chat = ({ width = 24, height = 24, className }) => {
   return (
     <svg

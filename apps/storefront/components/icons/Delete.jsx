@@ -1,5 +1,5 @@
 // Copyright 2019-present Bytedance Inc.; IconPark delete-five; Apache-2.0.
-// SVG and mask identifiers adapted to React; see THIRD_PARTY_NOTICES.md.
+// SVG and mask identifiers adapted to React; see licenses/IconPark-Apache-2.0.txt.
 const Delete = ({ width = 48, height = 48, className }) => {
   return (
     <svg

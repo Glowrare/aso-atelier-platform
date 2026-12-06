@@ -19,3 +19,15 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+
+---
+
+Repository usage and attribution (not part of the upstream license text)
+
+- Works: regular `bx-chat`, `bx-cart`, `bx-search`, `bx-user`, `bx-heart`; solid `bxs-envelope`; brand `bxl-facebook-square`, `bxl-instagram`, `bxl-twitter`, `bxl-youtube`.
+- Locations: `apps/storefront/components/icons/{Chat,EmptyCart,Mail}.jsx` and `apps/storefront/public/icons/boxicons/`.
+- Copyright (c) 2015-2021 Aniket Suvarna.
+- Source: https://github.com/box-icons/boxicons/tree/master/svg (regular, solid and logos collections).
+- License: MIT; complete upstream copyright and permission notice: [Boxicons-MIT.txt](Boxicons-MIT.txt).
+- Adaptations: SVG markup is wrapped as React components or standalone SVG files. Dimensions, colours and brand backgrounds were adapted to the application; an original cross was added to the empty-cart illustration. Original Boxicons path geometry is retained.

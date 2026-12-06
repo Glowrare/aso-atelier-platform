@@ -9,10 +9,12 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@aso-atelier/catalog": "workspace:*",
     "@aso-atelier/firebase-server": "workspace:*",
     "@aso-atelier/ui": "workspace:*",
     "@aws-sdk/client-s3": "^3.1175.0",
     "chart.js": "^4.4.7",
+    "csv-parse": "7.0.3",
     "firebase": "^11.0.2",
     "lodash.kebabcase": "^4.1.1",
     "next": "14.2.35",
@@ -21,8 +23,7 @@
     "react-dom": "^18",
     "react-quill": "^2.0.0",
     "sharp": "0.35.5",
-    "uuid": "^11.1.1",
-    "@aso-atelier/catalog": "workspace:*"
+    "uuid": "^11.1.1"
   },
   "devDependencies": {
     "eslint": "^8",

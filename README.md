@@ -190,6 +190,14 @@ Open either app in VS Code to use `Product`, `ProductCategory`, `ProductColour`,
 - ESLint 8 and several transitive packages remain deprecated under the preserved Next.js 14 toolchain. Builds may emit webpack dependency-snapshot cache warnings; integration tests may emit Node's existing module-type warning for the admin storage utility.
 - Comprehensive authorization and production Firestore rules remain separate tasks.
 
-## Asset attribution and licensing
+## License
 
-See [Third-party notices](THIRD_PARTY_NOTICES.md) for bundled artwork attribution and license texts. No repository-wide open-source license has been granted.
+Original project source code is licensed under the [MIT License](LICENSE), copyright (c) 2026 Glowrare. Third-party material remains under its applicable upstream licenses.
+
+Bundled fonts and adapted icon artwork retain their upstream licenses and notices: [font provenance](assets/fonts/README.md), [Material Symbols](licenses/MaterialSymbols-Apache-2.0.txt), [IconPark](licenses/IconPark-Apache-2.0.txt), [Boxicons](licenses/Boxicons-MIT.txt) and [EmojiOne](licenses/EmojiOne-LICENSE.md).
+
+Package-managed dependencies retain their upstream licenses; ordinary installation does not automatically require an individual manual attribution entry. When distributing bundled software, include the applicable license texts, copyright, permission, attribution and modification notices with the artifact or accompanying documentation as each license requires. Installation and bundling do not guarantee their preservation.
+
+The neutral `apps/storefront/public/images/product-placeholder.svg` is an original project asset made from simple SVG geometry and system-font text. It incorporates no third-party artwork or embedded font and is intended for distribution with the platform.
+
+The project owner created the AI-generated Aso Atelier imagery for this project and has authorized its retention and publication. This statement does not assign that provenance or a third-party license to other inherited assets.
