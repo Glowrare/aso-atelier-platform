@@ -1,5 +1,5 @@
 // EmojiOne shopping-bags artwork by Emoji One; CC-BY-4.0.
-// SVG adapted to React; attribution and license: THIRD_PARTY_NOTICES.md.
+// SVG adapted to React; attribution and license: licenses/EmojiOne-LICENSE.md.
 const ShoppingBags = ({ width = 64, height = 64, className }) => {
   return (
     <svg

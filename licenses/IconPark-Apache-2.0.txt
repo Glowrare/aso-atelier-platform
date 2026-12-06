@@ -199,3 +199,15 @@
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+
+---
+
+Repository usage and attribution (not part of the upstream license text)
+
+- Works: IconPark Solid `delete-five` and `success`.
+- Locations: `apps/storefront/components/icons/Delete.jsx` and `apps/storefront/components/icons/Success.jsx`.
+- Copyright 2019-present Bytedance Inc.
+- Source: https://github.com/bytedance/IconPark; icon references: https://icon-sets.iconify.design/icon-park-solid/delete-five/ and https://icon-sets.iconify.design/icon-park-solid/success/.
+- License: Apache License 2.0; complete upstream text and copyright notice: [IconPark-Apache-2.0.txt](IconPark-Apache-2.0.txt).
+- Adaptation: SVG markup and mask identifiers are wrapped as React components with configurable dimensions and colour.

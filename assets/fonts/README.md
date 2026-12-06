@@ -23,3 +23,12 @@ U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD
 ```
 
 Each font retains its upstream copyright and SIL Open Font License 1.1 notice in `../../licenses/{Inter,Abel,Italianno}-OFL-1.1.txt`. Those notices were copied verbatim from `ofl/{inter,abel,italianno}/OFL.txt` at Google Fonts revision [`659809eda7ec80537c26fcc286990c183a71dab0`](https://github.com/google/fonts/tree/659809eda7ec80537c26fcc286990c183a71dab0/ofl).
+
+
+## Copyright and license notices
+
+| Font | Upstream copyright | License notice |
+| --- | --- | --- |
+| [Inter](https://github.com/google/fonts/tree/main/ofl/inter) | Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter) | [SIL Open Font License 1.1](../../licenses/Inter-OFL-1.1.txt) |
+| [Abel](https://github.com/google/fonts/tree/main/ofl/abel) | Copyright (c) 2011, Matthew Desmond; Reserved Font Name Abel | [SIL Open Font License 1.1](../../licenses/Abel-OFL-1.1.txt) |
+| [Italianno](https://github.com/google/fonts/tree/main/ofl/italianno) | Copyright 2009 The Italianno Project Authors (https://github.com/googlefonts/italianno) | [SIL Open Font License 1.1](../../licenses/Italianno-OFL-1.1.txt) |

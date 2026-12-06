@@ -200,3 +200,13 @@
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+---
+
+Repository usage and attribution (not part of the upstream license text)
+
+- Work: Google Material Symbols, `call-sharp`.
+- Location: `apps/storefront/components/icons/Call.jsx`.
+- Author and source: Google, https://github.com/google/material-design-icons; icon reference: https://icon-sets.iconify.design/material-symbols/call-sharp/.
+- License: Apache License 2.0; complete upstream text: [MaterialSymbols-Apache-2.0.txt](MaterialSymbols-Apache-2.0.txt).
+- Adaptation: SVG markup is wrapped as a React component with configurable dimensions and colour.
